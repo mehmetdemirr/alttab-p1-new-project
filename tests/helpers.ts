@@ -5,13 +5,14 @@ import { join } from "node:path";
 import { afterEach, beforeEach } from "vitest";
 import { closeDb } from "@/lib/db";
 import { createEvent, registerAttendee } from "@/lib/services";
-import type { Event, Registration, Result } from "@/lib/types";
+import type { Event, EventInput, Registration, Result } from "@/lib/types";
 
 export const validEvent = {
   title: "Test Etkinliği",
   date: "2030-05-20",
   location: "Ankara",
   capacity: 2,
+  description: null,
 };
 
 export const validAttendee = {
@@ -34,7 +35,7 @@ export function setupTemporaryDatabase() {
   });
 }
 
-export function addEvent(fields: Partial<typeof validEvent> = {}): Event {
+export function addEvent(fields: Partial<EventInput> = {}): Event {
   return unwrap(createEvent({ ...validEvent, ...fields }));
 }
 

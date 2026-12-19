@@ -39,6 +39,24 @@ describe("etkinlikler", () => {
   });
 });
 
+describe("açıklama", () => {
+  test("açıklamalı oluşturma: değer veritabanında saklanır ve detayda döner", () => {
+    const event = addEvent({ description: "Açıklama burada" });
+
+    const detail = unwrap(getEventDetail(event.id));
+    expect(detail.event.description).toBe("Açıklama burada");
+    expect(listEvents()[0].description).toBe("Açıklama burada");
+  });
+
+  test("açıklamasız oluşturma: description null kalır", () => {
+    const event = addEvent();
+
+    const detail = unwrap(getEventDetail(event.id));
+    expect(detail.event.description).toBeNull();
+    expect(listEvents()[0].description).toBeNull();
+  });
+});
+
 describe("katılımcı kaydı", () => {
   test("kayıt etkinliğin katılımcı listesine eklenir", () => {
     const event = addEvent();

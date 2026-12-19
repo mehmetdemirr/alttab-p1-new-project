@@ -10,6 +10,7 @@ const CREATE_TABLES = `
     date TEXT NOT NULL,
     location TEXT NOT NULL,
     capacity INTEGER NOT NULL,
+    description TEXT,
     created_at TEXT NOT NULL
   );
 
@@ -32,8 +33,19 @@ export function getDb(): Database.Database {
     mkdirSync(dirname(path), { recursive: true });
     connection = new Database(path);
     connection.exec(CREATE_TABLES);
+    migrateEventsTable(connection);
   }
   return connection;
+}
+
+// Var olan veritabanlarına sonradan eklenen kolonları ekler.
+function migrateEventsTable(db: Database.Database): void {
+  const columns = db
+    .prepare("SELECT name FROM pragma_table_info('events')")
+    .all() as { name: string }[];
+  if (!columns.some((column) => column.name === "description")) {
+    db.exec("ALTER TABLE events ADD COLUMN description TEXT");
+  }
 }
 
 export function closeDb(): void {

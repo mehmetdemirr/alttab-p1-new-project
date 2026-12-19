@@ -62,6 +62,34 @@ describe("etkinlik doğrulama", () => {
       CAPACITY_ERROR,
     ]);
   });
+
+  test("açıklama boş bırakılabilir", () => {
+    const result = validateEvent(validEvent);
+    expect(result).toMatchObject({ ok: true, value: { description: null } });
+  });
+
+  test("açıklamalı etkinlik kabul edilir", () => {
+    const result = validateEvent({ ...validEvent, description: "Özet metin" });
+    expect(result).toMatchObject({
+      ok: true,
+      value: { description: "Özet metin" },
+    });
+  });
+
+  test("boşluklu açıklama silinip boşsa null olur", () => {
+    const result = validateEvent({ ...validEvent, description: "   " });
+    expect(result).toMatchObject({ ok: true, value: { description: null } });
+  });
+
+  test("500 karakter açıklama kabul edilir", () => {
+    expect(eventErrors({ description: "a".repeat(500) })).toEqual([]);
+  });
+
+  test("501 karakter açıklama reddedilir", () => {
+    expect(eventErrors({ description: "a".repeat(501) })).toEqual([
+      "Açıklama en fazla 500 karakter olabilir.",
+    ]);
+  });
 });
 
 describe("katılımcı doğrulama", () => {

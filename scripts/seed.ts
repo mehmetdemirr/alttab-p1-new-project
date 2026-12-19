@@ -10,6 +10,8 @@ const EVENTS = [
     inDays: 0,
     location: "İstanbul",
     capacity: 20,
+    description:
+      "Uygulamalı yapay zeka atölyesi: temel modeller, istem mühendisliği ve mini proje çalışması.",
     registered: 12,
     checkedIn: 5,
   },
