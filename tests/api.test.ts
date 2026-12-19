@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { GET as getEvent } from "@/app/api/events/[id]/route";
 import { POST as postRegistration } from "@/app/api/events/[id]/registrations/route";
 import { GET as getEvents, POST as postEvent } from "@/app/api/events/route";
+import { DELETE as deleteRegistration } from "@/app/api/registrations/[id]/route";
 import { POST as postCheckIn } from "@/app/api/registrations/[id]/check-in/route";
 import {
   addAttendee,
@@ -179,5 +180,47 @@ describe("/api/registrations/[id]/check-in", () => {
   test("POST olmayan kayıtta 404 döndürür", async () => {
     const response = await postCheckIn(postRequest(), context(999));
     expect(response.status).toBe(404);
+  });
+});
+
+describe("/api/registrations/[id]", () => {
+  function deleteRequest(): Request {
+    return new Request(URL, { method: "DELETE" });
+  }
+
+  test("DELETE kaydı siler ve 200 döndürür", async () => {
+    const event = addEvent();
+    const registration = addAttendee(event.id);
+    const response = await deleteRegistration(
+      deleteRequest(),
+      context(registration.id),
+    );
+
+    expect(response.status).toBe(200);
+    const detail = await getEvent(new Request(URL), context(event.id));
+    expect((await detail.json()).registrations).toEqual([]);
+  });
+
+  test("DELETE olmayan kayıtta 404 döndürür", async () => {
+    const response = await deleteRegistration(deleteRequest(), context(999));
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({
+      errors: ["Kayıt bulunamadı."],
+    });
+  });
+
+  test("DELETE check-in yapılmış kayıtta 409 döndürür", async () => {
+    const registration = addAttendee(addEvent().id);
+    await postCheckIn(postRequest(), context(registration.id));
+    const response = await deleteRegistration(
+      deleteRequest(),
+      context(registration.id),
+    );
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      errors: ["Check-in yapılmış kayıt iptal edilemez."],
+    });
   });
 });
