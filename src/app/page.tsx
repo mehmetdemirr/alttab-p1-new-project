@@ -12,7 +12,7 @@ export default async function HomePage() {
     <>
       <h1>Etkinlikler</h1>
       {events.length === 0 ? (
-        <p className="muted">Henüz etkinlik yok.</p>
+        <p className="empty-state">Henüz etkinlik yok.</p>
       ) : (
         <div className="table-wrapper">
           <table>
@@ -33,7 +33,10 @@ export default async function HomePage() {
                   <td>{formatDate(event.date)}</td>
                   <td>{event.location}</td>
                   <td>
-                    {event.registeredCount} / {event.capacity}
+                    {event.registeredCount} / {event.capacity}{" "}
+                    {event.registeredCount >= event.capacity && (
+                      <span className="badge badge-muted">Dolu</span>
+                    )}
                   </td>
                 </tr>
               ))}
