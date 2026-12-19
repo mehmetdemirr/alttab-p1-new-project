@@ -45,6 +45,23 @@ describe("etkinlik doğrulama", () => {
     },
   );
 
+  test("geçmiş tarih reddedilir", () => {
+    const result = validateEvent({ ...validEvent, date: "2030-01-14" }, "2030-01-15");
+    expect(result).toEqual({
+      ok: false,
+      reason: "invalid",
+      errors: ["Etkinlik tarihi bugünden önce olamaz."],
+    });
+  });
+
+  test.each(["2030-01-15", "2030-01-16"])(
+    "bugün ve ileri tarih kabul edilir: %j",
+    (date) => {
+      const result = validateEvent({ ...validEvent, date }, "2030-01-15");
+      expect(result).toMatchObject({ ok: true, value: { date } });
+    },
+  );
+
   test("kontenjan 1 olabilir", () => {
     expect(eventErrors({ capacity: 1 })).toEqual([]);
   });
