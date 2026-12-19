@@ -87,6 +87,10 @@ export function insertRegistration(
     ) as Registration;
 }
 
+export function deleteRegistration(id: number): void {
+  getDb().prepare("DELETE FROM registrations WHERE id = ?").run(id);
+}
+
 export function markCheckedIn(id: number): Registration {
   return getDb()
     .prepare(

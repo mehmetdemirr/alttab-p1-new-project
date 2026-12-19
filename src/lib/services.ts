@@ -51,6 +51,17 @@ export function registerAttendee(
   return { ok: true, value: registration };
 }
 
+export function cancelRegistration(registrationId: number): Result<null> {
+  const registration = repository.findRegistrationById(registrationId);
+  if (!registration) return notFound("Kayıt bulunamadı.");
+  if (registration.checkedInAt) {
+    return conflict("Check-in yapılmış kayıt iptal edilemez.");
+  }
+
+  repository.deleteRegistration(registrationId);
+  return { ok: true, value: null };
+}
+
 export function checkIn(registrationId: number): Result<Registration> {
   const registration = repository.findRegistrationById(registrationId);
   if (!registration) return notFound("Kayıt bulunamadı.");
